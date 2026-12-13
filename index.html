@@ -478,11 +478,18 @@ function variants(q){
   const c=norm(q);if(!v.includes(c)&&c!=norm(v[0]))v.push(c);
   return v.slice(0,3);
 }
-let lastGeo=0;
-async function nominatim(q){
-  const wait=1100-(Date.now()-lastGeo);if(wait>0)await sleep(wait);lastGeo=Date.now();
-  const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=tw&accept-language=zh-TW&addressdetails=1&limit=5&q="+encodeURIComponent(q));
-  if(!r.ok)throw new Error("搜尋服務回應 "+r.status);return r.json();
+let lastGeo=0;const geoCache=new Map();
+async function nominatim(q,tries=2){
+  if(geoCache.has(q))return geoCache.get(q);
+  for(let i=0;i<tries;i++){
+    const wait=(i?2500:1100)-(Date.now()-lastGeo);if(wait>0)await sleep(wait);lastGeo=Date.now();
+    try{
+      const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=tw&accept-language=zh-TW&addressdetails=1&limit=5&q="+encodeURIComponent(q));
+      if(r.ok){const j=await r.json();geoCache.set(q,j);return j}
+      if(r.status<500&&r.status!=429)throw Object.assign(new Error("搜尋服務回應 "+r.status),{busy:false});
+    }catch(e){if(e.busy===false)throw e}
+  }
+  throw Object.assign(new Error("busy"),{busy:true});
 }
 function shortAddr(x){const a=x.address||{};
   const parts=[a.county||a.city||a.state,a.town||a.city_district||a.suburb||a.district,a.road].filter(Boolean);
@@ -517,7 +524,7 @@ $("srch").addEventListener("submit",async e=>{
     if(used!=q.trim())$("sres").innerHTML="";
     showRes(list);
     if(used!=q.trim())$("sres").insertAdjacentHTML("afterbegin",`<p class="smsg">門牌查不到，以下是「${esc(used)}」的結果：</p>`);
-  }catch(err){$("sres").innerHTML=`<p class="smsg">搜尋失敗：${esc(err.message||err)}。請確認有網路後再試。</p>`}
+  }catch(err){$("sres").innerHTML=err.busy?`<p class="smsg">地址搜尋服務現在忙碌或連不上，請過一兩分鐘再試，或先用下面的縣市、鄉鎮區選單。</p>`:`<p class="smsg">搜尋失敗：${esc(err.message||err)}。請過一下再試。</p>`}
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&data&&Date.now()-fetchedAt>30*60e3)load(loc)});
 fillSelects();load();loadKp();
