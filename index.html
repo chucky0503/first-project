@@ -131,6 +131,18 @@ a{color:light-dark(#0b5fae,#7cc4ff)}
 .tlnav button{min-height:40px;font-size:14px}
 #tlInfo{margin-top:10px}
 #tlInfo .chip{display:inline-block;margin-right:6px}
+.col .ag{font-size:11px;line-height:1;color:var(--mut);font-variant-numeric:tabular-nums}
+.col .ag.lo{color:var(--warn);font-weight:700}
+.mods{margin-top:12px;background:var(--sky2);border-radius:12px;padding:10px 12px;font-size:14px}
+.mods summary{cursor:pointer;font-weight:700;min-height:28px}
+.mods .agr{margin:2px 0 8px;color:var(--mut)}
+.mrow{display:grid;grid-template-columns:7.2em 1fr 3.4em;gap:8px;align-items:center;margin:3px 0}
+.mrow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow b{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.mbar{height:10px;background:var(--bg);border-radius:5px;position:relative;overflow:hidden}
+.mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.mbar u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
+.ens{margin:8px 0 0;color:var(--ink)}
 .farnote{margin-top:10px;padding:8px 12px;border-radius:10px;background:light-dark(#fff4dc,#3a2a06);font-size:14px}
 </style>
 </head>
@@ -175,10 +187,13 @@ a{color:light-dark(#0b5fae,#7cc4ff)}
 <h3>怎麼判斷</h3>
 <ul>
 <li>以所選高度的風速與地面陣風中較大的那個，和機型的最大抗風比較。標準模式：超過 60% 為注意，超過 85% 為不可飛（保守 50%/75%，寬鬆 70%/95%）。</li>
+<li>風速和雨量取 9 個天氣模式的中位數：ECMWF 9 公里（台灣最準的單一全球模式，也是天氣、能見度、雲量、降雨機率的主要來源）、ECMWF AI、德國 ICON、美國 GFS、加拿大 GEM、英國 UKMO、日本 MSM 5 公里（前約 3 天）、法國 ARPEGE、中國 CMA。中位數不會被單一模式的極端值帶偏，多數研究顯示多模式綜合平均比任何單一模式更準。</li>
+<li>每小時下方的「一致 7/9」表示幾個模式和綜合結果的判斷相同。若三分之一以上的模式認為風會超過上限，會從可飛降為注意。</li>
+<li>另外參考 ECMWF 51 組系集預報：風超過上限的機率達 30% 標注意、達 70% 標不可飛。系集預報格點約 25 公里，主要用來看較遠日子的風險。</li>
 <li>雷雨、降雨 0.5 mm 以上、降雨機率 70% 以上、能見度低於 1 公里為不可飛；有雨、降雨機率 40% 以上、霧、低雲滿布、低溫或高溫為注意。</li>
 <li>高空陣風沒有預報值，實際在高處的瞬間風可能比表上大，起飛前請以現場與飛控 App 的風速警告為準。</li>
 <li>座標用的是各鄉鎮區的地理中心點，山區落差大時，建議用搜尋欄輸入起飛點，或用「用我的位置」。</li>
-<li>預報越遠越不準：前 3 天用高解析度模式；約第 6 天起改用較粗的全球模式，數值會變得平滑，風、雨的時間點可能差好幾個小時。</li>
+<li>預報越遠越不準，參與的模式也越少：前 3 天約 9 個，第 5 到 7 天約 6 個，第 11 天以後只剩 ECMWF 和 GFS，數值會變得平滑，風、雨的時間點可能差好幾個小時。</li>
 </ul>
 <h3>台灣法規重點（一般提示）</h3>
 <ul>
@@ -189,7 +204,7 @@ a{color:light-dark(#0b5fae,#7cc4ff)}
 </ul>
 <h3>資料來源</h3>
 <ul>
-<li>天氣：<a href="https://open-meteo.com/">Open-Meteo</a> 預報 API（自動選用最適合的全球與區域模式，免金鑰，CC BY 4.0）。</li>
+<li>天氣：<a href="https://open-meteo.com/">Open-Meteo</a> 預報 API 與系集預報 API（各國氣象機構的模式資料，免金鑰，CC BY 4.0）。</li>
 <li>機型抗風：DJI 官網各機型規格頁的 Max Wind Speed Resistance。</li>
 <li>地磁 Kp：NOAA 太空天氣預報中心（讀不到時不顯示）。</li>
 <li>鄉鎮區座標：內政部國土測繪中心鄉鎮界（taiwan-atlas 整理）計算的中心點。</li>
@@ -215,7 +230,11 @@ const KEY="uavtw1";
 let S={county:"臺北市",town:"中正區",drone:"mini4pro",custom:10,alt:"120",margin:"std",dayOnly:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let data=null,loc=null,sel=null,kp=null,fetchedAt=0,cmpRes=null,tlJump=true;
+let data=null,loc=null,sel=null,kp=null,fetchedAt=0,cmpRes=null,tlJump=true,mm=null,ens=null,mmIdx=null,ensIdx=null,loadTok=0;
+const MM=[["ecmwf_ifs","ECMWF 9km"],["ecmwf_aifs025_single","ECMWF AI"],["icon_seamless","德國 ICON"],["gfs_seamless","美國 GFS"],["gem_global","加拿大 GEM"],["ukmo_global_deterministic_10km","英國 UKMO"],["jma_msm","日本 MSM"],["meteofrance_arpege_world","法國 ARPEGE"],["cma_grapes_global","中國 CMA"]];
+const MV="wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_gusts_10m,precipitation";
+const EV="wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_gusts_10m";
+const ensApi=(la,lo)=>`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${la}&longitude=${lo}&hourly=${EV}&models=ecmwf_ifs025&wind_speed_unit=ms&timezone=Asia%2FTaipei&forecast_days=${DAYS}`;
 
 const HV="temperature_2m,precipitation_probability,precipitation,weather_code,cloud_cover,cloud_cover_low,visibility,wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_direction_10m,wind_direction_120m,wind_gusts_10m,is_day";
 const DAYS=14;
@@ -246,14 +265,48 @@ function altWind(h,i,alt){
   if(alt=="120")return h.wind_speed_120m?.[i]??h.wind_speed_80m?.[i]??s;
   return s;
 }
-function judge(h,i,alt){
+const med=a=>{a=a.filter(v=>v!=null&&!isNaN(v)).sort((x,y)=>x-y);if(!a.length)return null;const k=a.length>>1;return a.length%2?a[k]:(a[k-1]+a[k])/2};
+const idxMap=o=>{const m=new Map();(o?.hourly?.time||[]).forEach((t,k)=>m.set(t,k));return m};
+function cons(t,alt){
+  if(!mm||!mmIdx)return null;const j=mmIdx.get(t);if(j==null)return null;const H=mm.hourly,list=[];
+  for(const [id,nm] of MM){
+    const g=k=>{const v=H[`${k}_${id}`]?.[j];return v==null||isNaN(v)?null:v};
+    const A=alt=="10"?g("wind_speed_10m"):alt=="80"?g("wind_speed_80m"):g("wind_speed_120m"),G=g("wind_gusts_10m"),pr=g("precipitation");
+    if(A==null&&G==null)continue;list.push({id,nm,A,G,pr});
+  }
+  const nA=list.filter(x=>x.A!=null).length,nG=list.filter(x=>x.G!=null).length,nP=list.filter(x=>x.pr!=null).length;
+  if(list.length<3)return null;
+  const A=med(list.map(x=>x.A)),G=med(list.map(x=>x.G)),pr=med(list.map(x=>x.pr)),w10=med(MM.map(([id])=>H[`wind_speed_10m_${id}`]?.[j]));
+  for(const x of list)x.eff=Math.max(x.A??A??0,x.G??G??0);
+  return{A,G,pr,w10,nA,nG,nP,list,wet:list.filter(x=>x.pr!=null&&x.pr>=.5).length};
+}
+function ensP(t,alt,lim){
+  if(!ens||!ensIdx)return null;const j=ensIdx.get(t);if(j==null)return null;const H=ens.hourly;
+  const v=alt=="10"?"wind_speed_10m":alt=="80"?"wind_speed_80m":"wind_speed_120m",effs=[];
+  for(let k=0;k<=50;k++){const s=k?"_member"+String(k).padStart(2,"0"):"";const a=H[v+s]?.[j],g=H["wind_gusts_10m"+s]?.[j];
+    if(a==null&&g==null)continue;effs.push(Math.max(a??0,g??0))}
+  if(effs.length<20)return null;effs.sort((x,y)=>x-y);
+  const q=p=>effs[Math.min(effs.length-1,Math.floor(p*effs.length))];
+  return{p:Math.round(effs.filter(e=>e>lim).length/effs.length*100),n:effs.length,lo:q(.1),hi:q(.9)};
+}
+function judge(h,i,alt,useC){
   const W=droneW(),m=MARG[S.margin]||MARG.std;
-  const A=altWind(h,i,alt),G=h.wind_gusts_10m?.[i],eff=Math.max(A??0,G??0);
-  const code=h.weather_code?.[i],pr=h.precipitation?.[i]??0,pp=h.precipitation_probability?.[i],vis=h.visibility?.[i],
+  const C=useC?cons(h.time[i],alt):null;
+  let A=altWind(h,i,alt),G=h.wind_gusts_10m?.[i],pr=h.precipitation?.[i]??0;
+  if(C&&C.nA>=3)A=C.A;if(C&&C.nG>=3)G=C.G;if(C&&C.nP>=3)pr=C.pr??pr;
+  const eff=Math.max(A??0,G??0);
+  const code=h.weather_code?.[i],pp=h.precipitation_probability?.[i],vis=h.visibility?.[i],
   cl=h.cloud_cover_low?.[i],T=h.temperature_2m?.[i];
   const no=[],warn=[];const al=alt=="10"?"地面":alt+" m";
   if(eff>W*m[1])no.push(`風太強：${al}風 ${f1(A)}、陣風 ${f1(G)} m/s，超過抗風 ${W} m/s 的 ${Math.round(m[1]*100)}%`);
   else if(eff>W*m[0])warn.push(`風偏大：${al}風 ${f1(A)}、陣風 ${f1(G)} m/s，已達抗風的 ${Math.round(eff/W*100)}%`);
+  let ag=null,E=null;
+  if(C){const cl=e=>e>W*m[1]?2:e>W*m[0]?1:0,cw=cl(eff),n=C.list.length,nNo=C.list.filter(x=>cl(x.eff)==2).length;
+    ag={n,same:C.list.filter(x=>cl(x.eff)==cw).length,nNo};
+    if(cw<2&&nNo>0&&nNo*3>=n)warn.push(`預報分歧：${n} 個天氣模式中有 ${nNo} 個認為風會超過上限`);
+    if(C.wet>0&&pr<.5&&C.wet*3>=C.nP)warn.push(`${C.nP} 個模式中有 ${C.wet} 個預報會下雨`);}
+  if(useC){E=ensP(h.time[i],alt,W*m[1]);
+    if(E&&cl0(eff,W,m)<2){if(E.p>=70)no.push(`ECMWF 系集預報有 ${E.p}% 機率風超過上限`);else if(E.p>=30)warn.push(`ECMWF 系集預報有 ${E.p}% 機率風超過上限`)}}
   if(code>=95)no.push("雷雨");
   if(pr>=.5)no.push(`降雨 ${f1(pr)} mm`);else if(pr>0)warn.push(`小雨 ${f1(pr)} mm`);
   if(pp!=null){if(pp>=70)no.push(`降雨機率 ${pp}%`);else if(pp>=40)warn.push(`降雨機率 ${pp}%`)}
@@ -267,8 +320,9 @@ function judge(h,i,alt){
   const rs=[...no,...warn];
   if(night){rs.unshift("日落後至日出前，依法須另外申請才能飛");lv=3}
   if(!rs.length)rs.push("風、雨、能見度都在安全範圍內");
-  return{lv,rs,eff,W,A,G,wx:lv==3&&no.length?2:lv};
+  return{lv,rs,eff,W,A,G,C,ag,E,pr,wx:lv==3&&no.length?2:lv};
 }
+const cl0=(e,W,m)=>e>W*m[1]?2:e>W*m[0]?1:0;
 function kpAt(t){
   if(!kp)return null;const [d,hh]=t.split("T");const [y,m,dd]=d.split("-").map(Number);
   const u=Date.UTC(y,m-1,dd,+hh.slice(0,2)-8);
@@ -294,17 +348,24 @@ function nearestTown(la,lo){let best=null,bd=1e9;for(const c in TOWNS)for(const 
 function setTown(c,n){S.county=c;$("county").value=c;fillTowns();S.town=n;$("town").value=n}
 
 async function load(l){
-  loc=l||locFromState();sel=null;tlJump=true;cmpRes=null;$("cmp").innerHTML="";
+  loc=l||locFromState();sel=null;tlJump=true;cmpRes=null;$("cmp").innerHTML="";mm=ens=mmIdx=ensIdx=null;const tok=++loadTok;
   $("now").innerHTML=`<p class="mut"><span class="spin"></span> 讀取 ${esc(loc.name)} 的預報中…</p>`;
   try{
     const r=await fetch(api(loc.lat,loc.lon,HV));
     if(!r.ok)throw new Error("伺服器回應 "+r.status);
     data=await r.json();if(!data.hourly)throw new Error("資料格式不符");
     fetchedAt=Date.now();render();
+    loadExtra(tok);
   }catch(e){
     data=null;$("days").innerHTML="";$("tl").innerHTML="";$("chips").innerHTML="";$("tlInfo").innerHTML="";
     $("now").innerHTML=`<div class="msg err"><b>讀不到天氣資料</b><br>${esc(e.message||e)}。<br>請確認手機有網路。若你是在 Claude 裡面預覽這個頁面，請改用手機瀏覽器（Safari 或 Chrome）打開，因為 Claude 的預覽視窗不允許連到外部天氣服務。</div>`;
   }
+}
+async function loadExtra(tok){
+  const L=loc;
+  const a=fetch(api(L.lat,L.lon,MV)+"&models="+MM.map(m=>m[0]).join(",")).then(r=>r.ok?r.json():null).then(j=>{if(tok!=loadTok||!j?.hourly)return;mm=j;mmIdx=idxMap(j);if(data)render()}).catch(()=>{});
+  const b=fetch(ensApi(L.lat,L.lon)).then(r=>r.ok?r.json():null).then(j=>{if(tok!=loadTok||!j?.hourly)return;ens=j;ensIdx=idxMap(j);if(data)render()}).catch(()=>{});
+  await Promise.all([a,b]);
 }
 async function loadKp(){
   try{
@@ -323,7 +384,7 @@ function render(){
   const h=data.hourly,T=h.time,nk=nowKey(),today=nk.slice(0,10),alt=S.alt;
   let cur=T.indexOf(nk);if(cur<0)cur=0;
   if(sel==null||sel<0||sel>=T.length)sel=cur;
-  const J=T.map((t,i)=>judge(h,i,alt));
+  const J=T.map((t,i)=>judge(h,i,alt,true));
   // now card
   const j=J[sel],i=sel,t=T[i];
   const W=j.W;
@@ -335,12 +396,13 @@ function render(){
   <div class="stats">
   <div class="st"><span>${alt=="10"?"地面 10 m":alt+" m"} 風</span><b>${f1(j.A)}</b> <small>m/s ${esc(dirTxt(alt=="120"?h.wind_direction_120m?.[i]:h.wind_direction_10m?.[i]))}</small></div>
   <div class="st"><span>地面陣風</span><b>${f1(j.G)}</b> <small>m/s</small></div>
-  <div class="st"><span>地面平均風</span><b>${f1(h.wind_speed_10m[i])}</b> <small>m/s ${esc(dirTxt(h.wind_direction_10m?.[i]))}</small></div>
-  <div class="st"><span>降雨機率／雨量</span><b>${h.precipitation_probability?.[i]??"–"}%</b> <small>${f1(h.precipitation?.[i])} mm</small></div>
+  <div class="st"><span>地面平均風</span><b>${f1(j.C?.w10??h.wind_speed_10m[i])}</b> <small>m/s ${esc(dirTxt(h.wind_direction_10m?.[i]))}</small></div>
+  <div class="st"><span>降雨機率／雨量</span><b>${h.precipitation_probability?.[i]??"–"}%</b> <small>${f1(j.pr)} mm</small></div>
   <div class="st"><span>能見度</span><b>${h.visibility?.[i]==null?"–":f1(h.visibility[i]/1000)}</b> <small>km</small></div>
   <div class="st"><span>雲量（低雲）</span><b>${h.cloud_cover?.[i]??"–"}%</b> <small>${h.cloud_cover_low?.[i]??"–"}%</small></div>
   ${k!=null?`<div class="st"><span>地磁 Kp</span><b>${f1(k)}</b> <small>${k>=5?"擾動":"平靜"}</small></div>`:""}
   </div>
+  ${modsHtml(j)}
   ${confOf(dIdx(t))?`<p class="farnote">這是第 ${dIdx(t)+1} 天的預報，${confOf(dIdx(t))==1?"僅供參考":"只適合看大概趨勢"}，越接近出發日越準，請前 1 到 2 天再看一次。</p>`:""}
   <p class="next">${nx}</p>
   <p class="mut" style="font-size:13px;margin:4px 0 0">預報格點海拔約 ${data.elevation==null?"–":Math.round(data.elevation)} m · ${esc(new Date(fetchedAt).toLocaleTimeString("zh-TW",{timeZone:"Asia/Taipei",hour:"2-digit",minute:"2-digit"}))} 更新</p>`;
@@ -365,13 +427,13 @@ function render(){
     if(night&&S.dayOnly&&i!=sel){tl+=`<button type="button" class="col nt${i<cur?" past":""}" data-i="${i}" aria-label="${esc(T[i].slice(11,16))} 夜間"></button>`;continue}
     const pct=Math.min(100,x.eff/x.W*100),col=pct>m[1]*100?"var(--no)":pct>m[0]*100?"var(--warn)":"var(--go)";
     const dir=S.alt=="120"?h.wind_direction_120m?.[i]:h.wind_direction_10m?.[i];
-    const pp=h.precipitation_probability?.[i],pr=h.precipitation?.[i];
+    const pp=h.precipitation_probability?.[i],pr=x.pr;
     tl+=`<button type="button" class="col${i<cur?" past":""}${i==sel?" sel":""}" data-i="${i}" aria-label="${esc(T[i].slice(11,16))} ${VERD[x.lv]}">
     <span class="tm">${esc(T[i].slice(11,16))}</span>
     <span class="pl l${x.lv}">${x.lv==2?"不可":VERD[x.lv]}</span>
     <span class="ar"${dir==null?"":` style="transform:rotate(${Math.round(dir)}deg)"`} aria-hidden="true">↓</span>
     <span class="ws">${f1(x.A)}</span>
-    <span class="g">陣 ${f1(x.G)}</span>
+    <span class="g">陣 ${f1(x.G)}</span>${x.ag?`<span class="ag${x.ag.same*3<x.ag.n*2?" lo":""}" title="${x.ag.n} 個模式中 ${x.ag.same} 個看法一致">一致 ${x.ag.same}/${x.ag.n}</span>`:""}
     <span class="gauge" title="風／抗風 ${pct.toFixed(0)}%"><i style="height:${pct.toFixed(0)}%;background:${col}"></i></span>
     <span class="rain2">${pp??"–"}%${pr>0?`<br>${f1(pr)}mm`:""}<span class="rb"><i style="width:${pp??0}%"></i></span></span>
     <span class="tp">${f1(h.temperature_2m?.[i])}°</span>
@@ -386,6 +448,16 @@ function render(){
   $("cmpNote").textContent=`比較 ${i==cur?"現在":dayLabel(dayOf(t),today)+" "+t.slice(11,16)} 這個時段，${S.county}每一區的風與雨。點一區可切換過去。`;
   if(cmpRes)renderCmp();
   $("stamp").textContent=`預報座標 ${data.latitude?.toFixed?.(3)??""}, ${data.longitude?.toFixed?.(3)??""}`;
+}
+function modsHtml(j){
+  if(!j.C&&!j.E)return mm||ens?"":`<p class="mut" style="font-size:13px;margin:10px 0 0"><span class="spin"></span> 正在比對其他天氣模式…</p>`;
+  const m=MARG[S.margin]||MARG.std,W=j.W,top=Math.max(W*1.2,...(j.C?j.C.list.map(x=>x.eff):[0]))||1;
+  const col=e=>e>W*m[1]?"var(--no)":e>W*m[0]?"var(--warn)":"var(--go)";
+  let s=`<details class="mods"${j.ag&&j.ag.same*3<j.ag.n*2?" open":""}><summary>${j.ag?`${j.ag.n} 個天氣模式，${j.ag.same} 個看法一致`:"天氣模式比對"}</summary>`;
+  if(j.C){s+=`<p class="agr">上面的風速是這 ${j.C.list.length} 個模式的中位數。每一列是該模式預報的「${S.alt=="10"?"地面":S.alt+" m"}風或陣風，取大者」，直線是你的停飛線 ${f1(W*m[1])} m/s。</p>`+
+    j.C.list.slice().sort((a,b)=>b.eff-a.eff).map(x=>`<div class="mrow"><span>${esc(x.nm)}</span><span class="mbar"><i style="width:${Math.min(100,x.eff/top*100).toFixed(0)}%;background:${col(x.eff)}"></i><u style="left:${Math.min(99,W*m[1]/top*100).toFixed(0)}%"></u></span><b>${f1(x.eff)}</b></div>`).join("")}
+  if(j.E)s+=`<p class="ens">ECMWF ${j.E.n} 組系集預報：風超過上限的機率 <b>${j.E.p}%</b>，大多落在 ${f1(j.E.lo)} 到 ${f1(j.E.hi)} m/s 之間。</p>`;
+  return s+`</details>`;
 }
 function dIdx(t){if(!data)return 0;const d0=data.hourly.time[0].slice(0,10),[y,m,dd]=dayOf(t).split("-").map(Number),[y0,m0,d1]=d0.split("-").map(Number);return Math.round((Date.UTC(y,m-1,dd)-Date.UTC(y0,m0-1,d1))/864e5)}
 function scrollTl(i,beh){const tl=$("tl"),c=tl.querySelector(`.col[data-i="${i}"]`);if(!c)return;
