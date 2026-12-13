@@ -29,7 +29,7 @@ h1{font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0;font-weight:900;lett
 select,input,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid transparent}
 select,input{background:#fff;color:#0c1a26;padding:0 10px;width:100%}
 button{cursor:pointer;padding:0 14px;background:var(--sky2);color:var(--ink);border-color:var(--line)}
-button:focus-visible,select:focus-visible,input:focus-visible,.cell:focus-visible,.hr:focus-visible{outline:3px solid #6cc3ff;outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible,.cell:focus-visible,.col:focus-visible,.dl:focus-visible{outline:3px solid #6cc3ff;outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
 header button{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.3)}
 .chk{display:flex;align-items:center;gap:6px;font-size:14px;color:#d6e6f5;min-height:44px}
@@ -62,10 +62,6 @@ h2{font-size:21px;margin:28px 0 8px;line-height:1.2}
 .ticks{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));font-size:11px;color:var(--mut);margin-top:2px}
 .ticks span{grid-column:span 6}
 #hours{border-top:1px solid var(--line)}
-.hr{display:grid;grid-template-columns:4.2em 4.6em minmax(0,1fr) 3.6em;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;border-radius:0;text-align:start;min-height:52px}
-.hr.sel{background:var(--sky2)}
-.hr .t{font-weight:700}
-.hr .t small{display:block;font-weight:400;color:var(--mut);font-size:12px}
 .chip{color:#fff;font-size:13px;font-weight:700;padding:3px 6px;border-radius:7px;text-align:center}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%}
@@ -91,12 +87,60 @@ a{color:light-dark(#0b5fae,#7cc4ff)}
 @keyframes r{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
 @media(min-width:640px){.ctl{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.srch{display:flex;gap:8px;margin:0 0 6px}
+.srch input{flex:1 1 auto}
+.srch button{flex:none;background:#fff;color:#0b4f8a;font-weight:700}
+.hint{font-size:13px;color:#d6e6f5;margin:0 0 12px}
+#sres{display:grid;gap:6px;margin:0 0 12px}
+#sres button{text-align:start;line-height:1.3;padding:8px 12px}
+#sres small{display:block;opacity:.8;font-size:13px}
+.smsg{font-size:14px;background:rgba(255,255,255,.14);border-radius:10px;padding:8px 12px}
+.ov{display:grid;grid-template-columns:4.9em minmax(0,1fr);gap:5px 8px;align-items:center;margin-top:8px}
+.ov .dl{font-size:13px;line-height:1.15;background:none;border:0;padding:0;min-height:0;text-align:start;color:var(--ink)}
+.ov .dl small{display:block;color:var(--mut);font-size:11px}
+.ov .strip{margin:0}
+.ov .cell{height:24px}
+.ov .far .cell{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.28) 0 3px,transparent 3px 7px)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:0 5px;border-radius:6px;background:var(--sky2);color:var(--mut);margin-left:3px;line-height:1.5}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;padding:4px 10px;font-size:14px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.chips button small{font-size:11px;color:var(--mut)}
+.chips button.on{background:var(--sky);color:#fff;border-color:var(--sky)}
+.chips button.on small{color:#d6e6f5}
+.tlw{position:relative}
+.tl{display:flex;overflow-x:auto;scroll-snap-type:x proximity;border:1px solid var(--line);border-radius:14px;background:var(--card);overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.col{flex:none;width:64px;scroll-snap-align:start;border:0;border-right:1px solid var(--line);border-radius:0;background:none;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:0;font-size:13px;color:var(--ink)}
+.col.sel{background:var(--sky2);box-shadow:inset 0 -4px 0 var(--ink)}
+.col.past{opacity:.4}
+.col.nt{width:16px;padding:0;gap:0;background:repeating-linear-gradient(180deg,var(--line) 0 2px,transparent 2px 6px)}
+.col .tm{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.col .pl{color:#fff;font-weight:700;font-size:12px;padding:2px 0;border-radius:6px;width:100%;text-align:center}
+.col .ar{display:inline-block;font-size:17px;line-height:1;color:var(--mut)}
+.col .ws{font-size:19px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.col .g{color:var(--mut);font-size:12px;line-height:1.1;text-align:center}
+.gauge{width:12px;height:44px;background:var(--line);border-radius:6px;position:relative;overflow:hidden}
+.gauge i{position:absolute;bottom:0;left:0;right:0;border-radius:6px}
+.rain2{width:100%;text-align:center;font-size:12px;line-height:1.2;color:#1f7fd1}
+.rain2 .rb{height:5px;border-radius:3px;background:var(--line);margin-top:2px;overflow:hidden}
+.rain2 .rb i{display:block;height:100%;background:#2b8fe0}
+.col .tp{font-size:13px}
+.dsep{flex:none;width:34px;border-right:1px solid var(--line);background:var(--sky2);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--ink);padding:6px 0}
+.dsep small{font-weight:400;color:var(--mut);font-size:11px}
+.tlnav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.tlnav button{min-height:40px;font-size:14px}
+#tlInfo{margin-top:10px}
+#tlInfo .chip{display:inline-block;margin-right:6px}
+.farnote{margin-top:10px;padding:8px 12px;border-radius:10px;background:light-dark(#fff4dc,#3a2a06);font-size:14px}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <h1>無人機飛行天氣</h1>
-<p class="sub">台灣各鄉鎮區逐時預報，依機型抗風判斷能不能飛</p>
+<p class="sub">台灣各鄉鎮區 14 天逐時預報，依機型抗風判斷能不能飛</p>
+<form class="srch" id="srch" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="輸入地址或地標" aria-label="輸入地址或地標"><button type="submit">查詢</button></form>
+<p class="hint">例如：高雄市鼓山區蓮海路、龍騰斷橋、大安區。門牌號碼常查不到，打到路名或地標較準。</p>
+<div id="sres" aria-live="polite"></div>
 <div class="ctl">
 <label>縣市<select id="county"></select></label>
 <label>鄉鎮區<select id="town"></select></label>
@@ -113,11 +157,16 @@ a{color:light-dark(#0b5fae,#7cc4ff)}
 </div></header>
 <main><div class="wrap">
 <section id="now"><p class="mut"><span class="spin"></span> 讀取預報中…</p></section>
-<h2>三天可飛時段</h2>
-<div class="legend"><span><i class="l0"></i>可飛</span><span><i class="l1"></i>注意</span><span><i class="l2"></i>不可飛</span><span><i class="l3"></i>夜間</span><span>點色塊看該小時</span></div>
-<div id="days"></div>
-<h2>逐時預報</h2>
-<div id="hours"></div>
+<h2>逐時時間軸</h2>
+<p class="mut" style="margin:0 0 6px;font-size:14px">左右滑動看一整天，點一個小時看細節。</p>
+<div class="chips" id="chips"></div>
+<div class="tlw"><div class="tl" id="tl" tabindex="0" aria-label="逐時時間軸，可左右捲動"></div></div>
+<div class="tlnav"><button type="button" id="prevD">‹ 前一天</button><span class="mut" style="font-size:13px" id="tlUnit"></span><button type="button" id="nextD">後一天 ›</button></div>
+<div id="tlInfo"></div>
+<h2>14 天總覽</h2>
+<div class="legend"><span><i class="l0"></i>可飛</span><span><i class="l1"></i>注意</span><span><i class="l2"></i>不可飛</span><span><i class="l3"></i>夜間</span><span>點色塊跳到該小時</span></div>
+<p class="mut" style="font-size:13px;margin:6px 0 0">前 3 天最準；第 4 到 7 天標「參考」；第 8 天以後標「趨勢」並加斜紋，只適合看大概，出發前 1 到 2 天再確認。</p>
+<div id="days" class="ov"></div>
 <h2 id="cmpH">同縣市各區比較</h2>
 <p class="mut" id="cmpNote">比較所選時段，全縣市每一區的風與雨。</p>
 <button id="cmpBtn" type="button">比較各區</button>
@@ -128,7 +177,8 @@ a{color:light-dark(#0b5fae,#7cc4ff)}
 <li>以所選高度的風速與地面陣風中較大的那個，和機型的最大抗風比較。標準模式：超過 60% 為注意，超過 85% 為不可飛（保守 50%/75%，寬鬆 70%/95%）。</li>
 <li>雷雨、降雨 0.5 mm 以上、降雨機率 70% 以上、能見度低於 1 公里為不可飛；有雨、降雨機率 40% 以上、霧、低雲滿布、低溫或高溫為注意。</li>
 <li>高空陣風沒有預報值，實際在高處的瞬間風可能比表上大，起飛前請以現場與飛控 App 的風速警告為準。</li>
-<li>座標用的是各鄉鎮區的地理中心點，山區落差大時，建議用「用我的位置」查起飛點。</li>
+<li>座標用的是各鄉鎮區的地理中心點，山區落差大時，建議用搜尋欄輸入起飛點，或用「用我的位置」。</li>
+<li>預報越遠越不準：前 3 天用高解析度模式；約第 6 天起改用較粗的全球模式，數值會變得平滑，風、雨的時間點可能差好幾個小時。</li>
 </ul>
 <h3>台灣法規重點（一般提示）</h3>
 <ul>
@@ -143,6 +193,7 @@ a{color:light-dark(#0b5fae,#7cc4ff)}
 <li>機型抗風：DJI 官網各機型規格頁的 Max Wind Speed Resistance。</li>
 <li>地磁 Kp：NOAA 太空天氣預報中心（讀不到時不顯示）。</li>
 <li>鄉鎮區座標：內政部國土測繪中心鄉鎮界（taiwan-atlas 整理）計算的中心點。</li>
+<li>地址搜尋：<a href="https://nominatim.openstreetmap.org/">OpenStreetMap Nominatim</a>，只會送出你打的文字，地圖資料 © OpenStreetMap contributors。</li>
 </ul>
 <p id="stamp"></p>
 </div>
@@ -164,10 +215,12 @@ const KEY="uavtw1";
 let S={county:"臺北市",town:"中正區",drone:"mini4pro",custom:10,alt:"120",margin:"std",dayOnly:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let data=null,loc=null,sel=null,kp=null,fetchedAt=0,cmpRes=null;
+let data=null,loc=null,sel=null,kp=null,fetchedAt=0,cmpRes=null,tlJump=true;
 
 const HV="temperature_2m,precipitation_probability,precipitation,weather_code,cloud_cover,cloud_cover_low,visibility,wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_direction_10m,wind_direction_120m,wind_gusts_10m,is_day";
-const api=(lats,lons,vars)=>`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&hourly=${vars}&wind_speed_unit=ms&timezone=Asia%2FTaipei&forecast_days=3`;
+const DAYS=14;
+const api=(lats,lons,vars,days=DAYS)=>`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&hourly=${vars}&wind_speed_unit=ms&timezone=Asia%2FTaipei&forecast_days=${days}`;
+const confOf=di=>di<3?0:di<7?1:2;const CONF=["","參考","趨勢"];
 
 function nowKey(){
   const p={};for(const x of new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()))p[x.type]=x.value;
@@ -234,10 +287,14 @@ function fillTowns(){
   const ts=TOWNS[S.county];$("town").innerHTML=ts.map(t=>`<option>${t[0]}</option>`).join("");
   if(!ts.find(t=>t[0]==S.town))S.town=ts[0][0];$("town").value=S.town;
 }
-function locFromState(){const t=TOWNS[S.county].find(t=>t[0]==S.town);return{name:`${S.county} ${S.town}`,lat:t[1],lon:t[2]}}
+function locFromState(){
+  if(S.place&&isFinite(S.place.lat)&&isFinite(S.place.lon))return{name:S.place.name,lat:S.place.lat,lon:S.place.lon};
+  const t=TOWNS[S.county].find(t=>t[0]==S.town);return{name:`${S.county} ${S.town}`,lat:t[1],lon:t[2]}}
+function nearestTown(la,lo){let best=null,bd=1e9;for(const c in TOWNS)for(const t of TOWNS[c]){const d=(t[1]-la)**2+((t[2]-lo)*Math.cos(la*Math.PI/180))**2;if(d<bd){bd=d;best=[c,t[0]]}}return best}
+function setTown(c,n){S.county=c;$("county").value=c;fillTowns();S.town=n;$("town").value=n}
 
 async function load(l){
-  loc=l||locFromState();sel=null;cmpRes=null;$("cmp").innerHTML="";
+  loc=l||locFromState();sel=null;tlJump=true;cmpRes=null;$("cmp").innerHTML="";
   $("now").innerHTML=`<p class="mut"><span class="spin"></span> 讀取 ${esc(loc.name)} 的預報中…</p>`;
   try{
     const r=await fetch(api(loc.lat,loc.lon,HV));
@@ -245,7 +302,7 @@ async function load(l){
     data=await r.json();if(!data.hourly)throw new Error("資料格式不符");
     fetchedAt=Date.now();render();
   }catch(e){
-    data=null;$("days").innerHTML="";$("hours").innerHTML="";
+    data=null;$("days").innerHTML="";$("tl").innerHTML="";$("chips").innerHTML="";$("tlInfo").innerHTML="";
     $("now").innerHTML=`<div class="msg err"><b>讀不到天氣資料</b><br>${esc(e.message||e)}。<br>請確認手機有網路。若你是在 Claude 裡面預覽這個頁面，請改用手機瀏覽器（Safari 或 Chrome）打開，因為 Claude 的預覽視窗不允許連到外部天氣服務。</div>`;
   }
 }
@@ -284,34 +341,63 @@ function render(){
   <div class="st"><span>雲量（低雲）</span><b>${h.cloud_cover?.[i]??"–"}%</b> <small>${h.cloud_cover_low?.[i]??"–"}%</small></div>
   ${k!=null?`<div class="st"><span>地磁 Kp</span><b>${f1(k)}</b> <small>${k>=5?"擾動":"平靜"}</small></div>`:""}
   </div>
+  ${confOf(dIdx(t))?`<p class="farnote">這是第 ${dIdx(t)+1} 天的預報，${confOf(dIdx(t))==1?"僅供參考":"只適合看大概趨勢"}，越接近出發日越準，請前 1 到 2 天再看一次。</p>`:""}
   <p class="next">${nx}</p>
   <p class="mut" style="font-size:13px;margin:4px 0 0">預報格點海拔約 ${data.elevation==null?"–":Math.round(data.elevation)} m · ${esc(new Date(fetchedAt).toLocaleTimeString("zh-TW",{timeZone:"Asia/Taipei",hour:"2-digit",minute:"2-digit"}))} 更新</p>`;
-  // day strips
+  // 14-day overview
   const days=[...new Set(T.map(dayOf))];
-  $("days").innerHTML=days.map(d=>{
+  $("days").innerHTML=days.map((d,di)=>{
     const idx=T.map((t,i)=>i).filter(i=>dayOf(T[i])==d);
-    const good=idx.filter(i=>J[i].lv==0&&i>=cur).length;
-    return `<div class="day"><div class="dh"><b>${esc(dayLabel(d,today))}</b><span>${good?`可飛 ${good} 小時`:"沒有可飛時段"}</span></div>
-    <div class="strip">${idx.map(i=>`<button type="button" class="cell l${J[i].lv}${i<cur?" past":""}${i==sel?" sel":""}" data-i="${i}" aria-label="${esc(T[i].slice(11,16))} ${VERD[J[i].lv]}"></button>`).join("")}</div>
-    <div class="ticks"><span>0</span><span>6</span><span>12</span><span>18</span></div></div>`}).join("");
-  // hourly list
-  let html="",lastD="";
-  for(let i=cur;i<T.length;i++){
-    const x=J[i];if(S.dayOnly&&h.is_day?.[i]===0&&i!=sel)continue;
-    const d=dayOf(T[i]);if(d!=lastD){html+=`<div class="daysep">${esc(dayLabel(d,today))}</div>`;lastD=d}
-    const pct=Math.min(100,x.eff/x.W*100),col=pct>(MARG[S.margin]||MARG.std)[1]*100?"var(--no)":pct>(MARG[S.margin]||MARG.std)[0]*100?"var(--warn)":"var(--go)";
-    html+=`<button type="button" class="hr${i==sel?" sel":""}" data-i="${i}">
-    <span class="t">${esc(T[i].slice(11,16))}<small>${esc(wxTxt(h.weather_code?.[i]))}</small></span>
-    <span class="chip l${x.lv}">${VERD[x.lv]}</span>
-    <span class="wv">${alt=="10"?"地面":alt+"m"} ${f1(x.A)} <small>陣 ${f1(x.G)} m/s</small><span class="bar"><i style="width:${pct.toFixed(0)}%;background:${col}"></i></span></span>
-    <span class="rain">${h.precipitation_probability?.[i]??"–"}%<small>${f1(h.temperature_2m?.[i])}°</small></span></button>`;
+    const good=idx.filter(i=>J[i].lv==0&&i>=cur).length;const cf=confOf(di);
+    return `<button type="button" class="dl" data-d="${d}"><b>${esc(dayLabel(d,today).replace(/^(今天|明天|後天) /,"$1<br>"))}</b>${cf?`<span class="tag">${CONF[cf]}</span>`:""}<small>${good?`可飛 ${good} 小時`:"不建議飛"}</small></button>
+    <div class="${cf==2?"far":""}"><div class="strip">${idx.map(i=>`<button type="button" class="cell l${J[i].lv}${i<cur?" past":""}${i==sel?" sel":""}" data-i="${i}" aria-label="${esc(dayLabel(d,today))} ${esc(T[i].slice(11,16))} ${VERD[J[i].lv]}"></button>`).join("")}</div>
+    ${di==0?`<div class="ticks"><span>0</span><span>6</span><span>12</span><span>18</span></div>`:""}</div>`}).join("");
+  // timeline
+  const m=MARG[S.margin]||MARG.std;
+  $("chips").innerHTML=days.map((d,di)=>{const idx=T.map((t,i)=>i).filter(i=>dayOf(T[i])==d&&i>=cur&&h.is_day?.[i]!==0);
+    const g=idx.filter(i=>J[i].lv==0).length;const cf=confOf(di);
+    return `<button type="button" data-d="${d}">${esc(dayLabel(d,today).replace(/（.）/,""))}<small>${g?`可飛 ${g}h`:"不建議"}${cf?"·"+CONF[cf]:""}</small></button>`}).join("");
+  let tl="";
+  for(let i=0;i<T.length;i++){
+    const d=dayOf(T[i]);
+    if(T[i].endsWith("T00:00")||i==0){const di=days.indexOf(d);tl+=`<div class="dsep" data-d="${d}">${esc(dayLabel(d,today))}${confOf(di)?` <small>${CONF[confOf(di)]}</small>`:""}</div>`}
+    const x=J[i],night=h.is_day?.[i]===0;
+    if(night&&S.dayOnly&&i!=sel){tl+=`<button type="button" class="col nt${i<cur?" past":""}" data-i="${i}" aria-label="${esc(T[i].slice(11,16))} 夜間"></button>`;continue}
+    const pct=Math.min(100,x.eff/x.W*100),col=pct>m[1]*100?"var(--no)":pct>m[0]*100?"var(--warn)":"var(--go)";
+    const dir=S.alt=="120"?h.wind_direction_120m?.[i]:h.wind_direction_10m?.[i];
+    const pp=h.precipitation_probability?.[i],pr=h.precipitation?.[i];
+    tl+=`<button type="button" class="col${i<cur?" past":""}${i==sel?" sel":""}" data-i="${i}" aria-label="${esc(T[i].slice(11,16))} ${VERD[x.lv]}">
+    <span class="tm">${esc(T[i].slice(11,16))}</span>
+    <span class="pl l${x.lv}">${x.lv==2?"不可":VERD[x.lv]}</span>
+    <span class="ar"${dir==null?"":` style="transform:rotate(${Math.round(dir)}deg)"`} aria-hidden="true">↓</span>
+    <span class="ws">${f1(x.A)}</span>
+    <span class="g">陣 ${f1(x.G)}</span>
+    <span class="gauge" title="風／抗風 ${pct.toFixed(0)}%"><i style="height:${pct.toFixed(0)}%;background:${col}"></i></span>
+    <span class="rain2">${pp??"–"}%${pr>0?`<br>${f1(pr)}mm`:""}<span class="rb"><i style="width:${pp??0}%"></i></span></span>
+    <span class="tp">${f1(h.temperature_2m?.[i])}°</span>
+    <span class="g">${esc(wxTxt(h.weather_code?.[i]))}</span></button>`;
   }
-  $("hours").innerHTML=html||`<p class="mut">接下來沒有白天時段。</p>`;
+  $("tl").innerHTML=tl;
+  $("tlUnit").textContent=`風速 m/s（${alt=="10"?"地面":alt+" m"}），箭頭是風吹去的方向`;
+  $("tlInfo").innerHTML=`<div class="msg"><span class="chip l${j.lv}">${VERD[j.lv]}</span><b>${esc(dayLabel(dayOf(t),today))} ${esc(t.slice(11,16))}</b>${confOf(dIdx(t))?`<span class="tag">${CONF[confOf(dIdx(t))]}</span>`:""}<br>${j.rs.map(esc).join("；")}</div>`;
+  if(tlJump){tlJump=false;requestAnimationFrame(()=>scrollTl(sel,"auto"))}
+  syncChips();
   $("cmpH").textContent=`${S.county}各區比較`;
   $("cmpNote").textContent=`比較 ${i==cur?"現在":dayLabel(dayOf(t),today)+" "+t.slice(11,16)} 這個時段，${S.county}每一區的風與雨。點一區可切換過去。`;
   if(cmpRes)renderCmp();
   $("stamp").textContent=`預報座標 ${data.latitude?.toFixed?.(3)??""}, ${data.longitude?.toFixed?.(3)??""}`;
 }
+function dIdx(t){if(!data)return 0;const d0=data.hourly.time[0].slice(0,10),[y,m,dd]=dayOf(t).split("-").map(Number),[y0,m0,d1]=d0.split("-").map(Number);return Math.round((Date.UTC(y,m-1,dd)-Date.UTC(y0,m0-1,d1))/864e5)}
+function scrollTl(i,beh){const tl=$("tl"),c=tl.querySelector(`.col[data-i="${i}"]`);if(!c)return;
+  const x=c.offsetLeft-tl.clientWidth/2+c.offsetWidth/2;tl.scrollTo({left:Math.max(0,x),behavior:beh||"smooth"})}
+function scrollDay(d){const tl=$("tl"),s=tl.querySelector(`.dsep[data-d="${d}"]`);if(!s)return;
+  let x=s.offsetLeft;
+  // skip night stripes so the first daylight hour shows
+  let n=s.nextElementSibling;while(n&&n.classList.contains("nt"))n=n.nextElementSibling;
+  if(n&&n.classList.contains("col")&&S.dayOnly)x=Math.max(x,n.offsetLeft-40);
+  tl.scrollTo({left:x,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+function curDay(){const tl=$("tl");let d=null;for(const s of tl.querySelectorAll(".dsep")){if(s.offsetLeft<=tl.scrollLeft+tl.clientWidth*.4)d=s.dataset.d;else break}return d}
+function syncChips(){const d=curDay();for(const b of $("chips").querySelectorAll("button")){const on=b.dataset.d==d;b.classList.toggle("on",on);if(on&&b.dataset.on!="1"){b.dataset.on="1";const c=$("chips");c.scrollTo({left:b.offsetLeft-c.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})}else if(!on)b.dataset.on=""}}
 function nextWindow(J,h,from){
   const T=h.time;
   for(let i=from;i<T.length;i++){
@@ -320,35 +406,45 @@ function nextWindow(J,h,from){
       if(i==from&&J[from].lv==0){const end=T[e+1]?`${dayLabel(dayOf(T[e+1]),today)} ${T[e+1].slice(11,16)}`:"預報結束";return `這個時段起可連續飛約 ${n} 小時，到 ${end}。`}
       return `下一個可飛時段：${dayLabel(dayOf(T[i]),today)} ${T[i].slice(11,16)} 起，約 ${n} 小時。`;}
   }
-  return "未來三天找不到可飛時段。";
+  return "未來 14 天找不到可飛時段。";
 }
 async function compare(){
   if(!data)return;const ts=TOWNS[S.county];
   $("cmp").innerHTML=`<p class="mut"><span class="spin"></span> 讀取 ${esc(S.county)} ${ts.length} 區…</p>`;
   try{
-    const r=await fetch(api(ts.map(t=>t[1]).join(","),ts.map(t=>t[2]).join(","),"temperature_2m,precipitation_probability,precipitation,weather_code,cloud_cover_low,visibility,wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_gusts_10m,is_day"));
+    const need=Math.min(DAYS,Math.max(1,dIdx(data.hourly.time[sel])+1));
+    const r=await fetch(api(ts.map(t=>t[1]).join(","),ts.map(t=>t[2]).join(","),"temperature_2m,precipitation_probability,precipitation,weather_code,cloud_cover_low,visibility,wind_speed_10m,wind_speed_80m,wind_speed_120m,wind_gusts_10m,is_day",need));
     if(!r.ok)throw new Error("伺服器回應 "+r.status);
     let j=await r.json();if(!Array.isArray(j))j=[j];
     cmpRes={county:S.county,list:j.map((x,k)=>({name:ts[k][0],h:x.hourly}))};renderCmp();
+    if(!cmpRes.list.some(o=>o.h.time.includes(data.hourly.time[sel])))compare();
   }catch(e){$("cmp").innerHTML=`<div class="msg err">比較資料讀不到：${esc(e.message||e)}</div>`}
 }
 function renderCmp(){
   if(!cmpRes||cmpRes.county!=S.county||!data){$("cmp").innerHTML="";return}
   const t=data.hourly.time[sel];
+  if(!cmpRes.list[0]?.h.time.includes(t)){$("cmp").innerHTML=`<p class="mut">所選時段超出已讀取的範圍，請再按一次「比較各區」。</p>`;return}
   const rows=cmpRes.list.map(o=>{const i=o.h.time.indexOf(t);if(i<0)return null;const j=judge(o.h,i,S.alt);
     return{n:o.name,j,pp:o.h.precipitation_probability?.[i]}}).filter(Boolean).sort((a,b)=>a.j.lv-b.j.lv||a.j.eff-b.j.eff);
   $("cmp").innerHTML=`<div class="scroll"><table><thead><tr><th>區</th><th>判斷</th><th class="n">${S.alt=="10"?"地面":S.alt+"m"}風</th><th class="n">陣風</th><th class="n">雨%</th></tr></thead><tbody>${
     rows.map(r=>`<tr class="pick${r.n==S.town?" cur":""}" data-t="${esc(r.n)}" tabindex="0"><td>${esc(r.n)}</td><td><span class="chip l${r.j.lv}">${VERD[r.j.lv]}</span></td><td class="n">${f1(r.j.A)}</td><td class="n">${f1(r.j.G)}</td><td class="n">${r.pp??"–"}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
-function pick(i){sel=+i;render();$("now").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}
-$("days").addEventListener("click",e=>{const b=e.target.closest(".cell");if(b)pick(b.dataset.i)});
-$("hours").addEventListener("click",e=>{const b=e.target.closest(".hr");if(b)pick(b.dataset.i)});
-const goTown=n=>{S.town=n;$("town").value=n;save();load()};
+const smooth=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
+function pick(i){sel=+i;tlJump=true;render();$("now").scrollIntoView({behavior:smooth(),block:"start"})}
+$("days").addEventListener("click",e=>{const b=e.target.closest(".cell");if(b)return pick(b.dataset.i);
+  const l=e.target.closest(".dl");if(l){$("chips").scrollIntoView({behavior:smooth(),block:"start"});scrollDay(l.dataset.d)}});
+$("tl").addEventListener("click",e=>{const b=e.target.closest(".col");if(!b)return;const keep=$("tl").scrollLeft;sel=+b.dataset.i;render();$("tl").scrollLeft=keep;
+  if(b.classList.contains("nt"))requestAnimationFrame(()=>scrollTl(sel))});
+let scT=0;$("tl").addEventListener("scroll",()=>{cancelAnimationFrame(scT);scT=requestAnimationFrame(syncChips)},{passive:true});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b)scrollDay(b.dataset.d)});
+function stepDay(k){const ds=[...$("chips").querySelectorAll("button")].map(b=>b.dataset.d),i=ds.indexOf(curDay());const d=ds[Math.max(0,Math.min(ds.length-1,i+k))];if(d)scrollDay(d)}
+$("prevD").addEventListener("click",()=>stepDay(-1));$("nextD").addEventListener("click",()=>stepDay(1));
+const goTown=n=>{S.town=n;S.place=null;$("town").value=n;save();load()};
 $("cmp").addEventListener("click",e=>{const r=e.target.closest("tr.pick");if(r)goTown(r.dataset.t)});
 $("cmp").addEventListener("keydown",e=>{const r=e.target.closest("tr.pick");if(r&&(e.key=="Enter"||e.key==" ")){e.preventDefault();goTown(r.dataset.t)}});
-$("county").addEventListener("change",e=>{S.county=e.target.value;fillTowns();save();load()});
-$("town").addEventListener("change",e=>{S.town=e.target.value;save();load()});
+$("county").addEventListener("change",e=>{S.county=e.target.value;S.place=null;fillTowns();save();load()});
+$("town").addEventListener("change",e=>{S.town=e.target.value;S.place=null;save();load()});
 $("drone").addEventListener("change",e=>{S.drone=e.target.value;$("customBox").hidden=S.drone!="custom";save();if(data)render()});
 $("custom").addEventListener("input",e=>{S.custom=e.target.value;save();if(data)render()});
 $("alt").addEventListener("change",e=>{S.alt=e.target.value;save();if(data)render()});
@@ -361,10 +457,67 @@ $("gps").addEventListener("click",()=>{
   $("gps").disabled=true;
   navigator.geolocation.getCurrentPosition(p=>{
     $("gps").disabled=false;const la=p.coords.latitude,lo=p.coords.longitude;
-    let best=null,bd=1e9;for(const c in TOWNS)for(const t of TOWNS[c]){const d=(t[1]-la)**2+((t[2]-lo)*Math.cos(la*Math.PI/180))**2;if(d<bd){bd=d;best=[c,t[0]]}}
-    if(best){S.county=best[0];$("county").value=S.county;fillTowns();S.town=best[1];$("town").value=S.town;save()}
+    const best=nearestTown(la,lo);S.place=null;
+    if(best){setTown(best[0],best[1]);save()}
     load({name:`我的位置（近${best?best[0]+best[1]:""}）`,lat:+la.toFixed(3),lon:+lo.toFixed(3)});
   },err=>{$("gps").disabled=false;$("now").insertAdjacentHTML("beforeend",`<div class="msg err">無法取得位置：${esc(err.message||"請允許定位權限")}</div>`)},{enableHighAccuracy:false,timeout:15000,maximumAge:300000});
+});
+// ---- address search (OpenStreetMap Nominatim; only the typed text is sent) ----
+const norm=s=>s.replace(/台/g,"臺").replace(/\s+/g,"");
+function localMatch(q){
+  const n=norm(q),out=[];
+  for(const c in TOWNS)for(const t of TOWNS[c]){const tn=t[0],cs=c.replace(/[市縣]$/,"");
+    if(n==tn||n==c+tn||n==cs+tn)out.push({c,t:tn,lat:t[1],lon:t[2]})}
+  return out;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function variants(q){
+  const v=[q.trim()];
+  const a=q.replace(/(\d+[-之]?\d*號|\d+樓|[Bb]\d|地下\d樓).*$/,"").replace(/\d+弄.*$/,"").trim();if(a&&!v.includes(a))v.push(a);
+  const b=a.replace(/\d+巷.*$/,"").replace(/[一二三四五六七八九十\d]+段.*$/,"").trim();if(b&&!v.includes(b))v.push(b);
+  const c=norm(q);if(!v.includes(c)&&c!=norm(v[0]))v.push(c);
+  return v.slice(0,3);
+}
+let lastGeo=0;
+async function nominatim(q){
+  const wait=1100-(Date.now()-lastGeo);if(wait>0)await sleep(wait);lastGeo=Date.now();
+  const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=tw&accept-language=zh-TW&addressdetails=1&limit=5&q="+encodeURIComponent(q));
+  if(!r.ok)throw new Error("搜尋服務回應 "+r.status);return r.json();
+}
+function shortAddr(x){const a=x.address||{};
+  const parts=[a.county||a.city||a.state,a.town||a.city_district||a.suburb||a.district,a.road].filter(Boolean);
+  return [...new Set(parts)].join(" ")||String(x.display_name||"").split(",").slice(0,3).join(" ")}
+function townOf(x){const a=x.address||{},vals=Object.values(a).map(v=>norm(String(v)));
+  for(const c in TOWNS){if(!vals.includes(c))continue;for(const t of TOWNS[c])if(vals.includes(t[0]))return[c,t[0]]}
+  return null}
+let found=[];
+function showRes(list){found=list;
+  $("sres").innerHTML=list.length>1?`<p class="smsg">找到 ${list.length} 個地點，請選一個：</p>`+list.map((x,k)=>`<button type="button" data-k="${k}">${esc(x.name)}<small>${esc(x.sub||"")}</small></button>`).join(""):"";}
+function goPlace(x){
+  const best=x.town||nearestTown(x.lat,x.lon);if(best)setTown(best[0],best[1]);
+  if(x.local){S.place=null;save();$("sres").innerHTML="";load();return}
+  S.place={name:x.name+(best&&!norm(x.name).includes(best[1])?`（${best[0]}${best[1]}）`:""),lat:+(+x.lat).toFixed(4),lon:+(+x.lon).toFixed(4)};save();
+  $("sres").innerHTML="";load();
+}
+$("sres").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b)goPlace(found[+b.dataset.k])});
+$("srch").addEventListener("submit",async e=>{
+  e.preventDefault();const q=$("q").value.trim();if(!q)return;$("q").blur();
+  const lm=localMatch(q);
+  if(lm.length==1)return goPlace({...lm[0],name:lm[0].c+" "+lm[0].t,local:true});
+  if(lm.length>1)return showRes(lm.map(x=>({...x,name:x.c+" "+x.t,sub:"鄉鎮區中心點",local:true})));
+  $("sres").innerHTML=`<p class="smsg"><span class="spin"></span> 搜尋「${esc(q)}」…</p>`;
+  try{
+    let res=[],used="";
+    for(const v of variants(q)){res=await nominatim(v);if(res.length){used=v;break}}
+    const list=res.filter(x=>+x.lat>21&&+x.lat<26.5&&+x.lon>118&&+x.lon<122.5).map(x=>({name:x.name||String(x.display_name).split(",")[0],sub:shortAddr(x),lat:+x.lat,lon:+x.lon,town:townOf(x)}));
+    if(!list.length){$("sres").innerHTML=`<p class="smsg">找不到「${esc(q)}」。試試只打到路名，或附近的地標、學校、公園名稱。</p>`;return}
+    const near=list.every(x=>Math.abs(x.lat-list[0].lat)<.004&&Math.abs(x.lon-list[0].lon)<.004);
+    if(list.length==1||near){
+      if(used!=q.trim())list[0].name=used;goPlace(list[0]);return}
+    if(used!=q.trim())$("sres").innerHTML="";
+    showRes(list);
+    if(used!=q.trim())$("sres").insertAdjacentHTML("afterbegin",`<p class="smsg">門牌查不到，以下是「${esc(used)}」的結果：</p>`);
+  }catch(err){$("sres").innerHTML=`<p class="smsg">搜尋失敗：${esc(err.message||err)}。請確認有網路後再試。</p>`}
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&data&&Date.now()-fetchedAt>30*60e3)load(loc)});
 fillSelects();load();loadKp();
