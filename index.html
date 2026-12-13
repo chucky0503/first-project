@@ -143,6 +143,17 @@ a{color:light-dark(#0b5fae,#7cc4ff)}
 .mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
 .mbar u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
 .ens{margin:8px 0 0;color:var(--ink)}
+.cwa{margin-top:10px;background:var(--sky2);border-radius:12px;padding:8px 12px;font-size:14px}
+.cwa summary{cursor:pointer;font-weight:700;min-height:28px}
+.cwa p{margin:6px 0}
+.cwa .kr{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.cwa input{flex:1 1 180px;min-width:0;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#8884);background:var(--bg);color:var(--ink)}
+.cwa button{font:inherit}
+.cwas{margin:6px 0 0}
+.cwas.ok{color:var(--go)}.cwas.bad{color:var(--no)}
+.obs{margin-top:12px;background:var(--sky2);border-radius:12px;padding:10px 12px;font-size:14px}
+.obs b{font-variant-numeric:tabular-nums}
+.src{font-size:12px;color:var(--mut)}
 .farnote{margin-top:10px;padding:8px 12px;border-radius:10px;background:light-dark(#fff4dc,#3a2a06);font-size:14px}
 </style>
 </head>
@@ -166,6 +177,13 @@ a{color:light-dark(#0b5fae,#7cc4ff)}
 <button id="reload" type="button">重新整理</button>
 <label class="chk"><input id="dayOnly" type="checkbox" checked>只看白天</label>
 </div>
+<details class="cwa" id="cwaBox"><summary id="cwaSum">氣象署資料（選用）</summary>
+<p>貼上你在氣象署開放資料平台申請的授權碼，就會加入氣象署官方的鄉鎮降雨機率（前 3 天）和附近測站的實測風速、陣風。</p>
+<p>授權碼只存在這支手機的瀏覽器裡，只會送到氣象署，不會傳給任何其他地方。</p>
+<form class="kr" id="cwaForm"><input id="cwaKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="CWA-XXXXXXXX-XXXX-…" aria-label="氣象署授權碼"><button type="submit">儲存並測試</button><button type="button" id="cwaClear">清除</button></form>
+<p class="cwas" id="cwaStat" aria-live="polite"></p>
+<p class="mut" style="font-size:13px">還沒有授權碼：到 <a href="https://opendata.cwa.gov.tw/index" target="_blank" rel="noopener">氣象資料開放平臺</a> 免費加入會員，登入後在「取得授權碼」頁面複製。</p>
+</details>
 </div></header>
 <main><div class="wrap">
 <section id="now"><p class="mut"><span class="spin"></span> 讀取預報中…</p></section>
@@ -190,6 +208,7 @@ a{color:light-dark(#0b5fae,#7cc4ff)}
 <li>風速和雨量取 9 個天氣模式的中位數：ECMWF 9 公里（台灣最準的單一全球模式，也是天氣、能見度、雲量、降雨機率的主要來源）、ECMWF AI、德國 ICON、美國 GFS、加拿大 GEM、英國 UKMO、日本 MSM 5 公里（前約 3 天）、法國 ARPEGE、中國 CMA。中位數不會被單一模式的極端值帶偏，多數研究顯示多模式綜合平均比任何單一模式更準。</li>
 <li>每小時下方的「一致 7/9」表示幾個模式和綜合結果的判斷相同。若三分之一以上的模式認為風會超過上限，會從可飛降為注意。</li>
 <li>另外參考 ECMWF 51 組系集預報：風超過上限的機率達 30% 標注意、達 70% 標不可飛。系集預報格點約 25 公里，主要用來看較遠日子的風險。</li>
+<li>有設定氣象署授權碼時：前 3 天的降雨機率改用氣象署官方鄉鎮預報（預報員修正過，3 小時一段）；「現在」這一小時會再對照最近的氣象署測站實測風速與陣風，實測超過上限直接判不可飛，實測風明顯比預報大也會提醒。</li>
 <li>雷雨、降雨 0.5 mm 以上、降雨機率 70% 以上、能見度低於 1 公里為不可飛；有雨、降雨機率 40% 以上、霧、低雲滿布、低溫或高溫為注意。</li>
 <li>高空陣風沒有預報值，實際在高處的瞬間風可能比表上大，起飛前請以現場與飛控 App 的風速警告為準。</li>
 <li>座標用的是各鄉鎮區的地理中心點，山區落差大時，建議用搜尋欄輸入起飛點，或用「用我的位置」。</li>
@@ -205,6 +224,7 @@ a{color:light-dark(#0b5fae,#7cc4ff)}
 <h3>資料來源</h3>
 <ul>
 <li>天氣：<a href="https://open-meteo.com/">Open-Meteo</a> 預報 API 與系集預報 API（各國氣象機構的模式資料，免金鑰，CC BY 4.0）。</li>
+<li>氣象署（選用）：<a href="https://opendata.cwa.gov.tw/">中央氣象署開放資料</a>鄉鎮天氣預報 F-D0047 與自動氣象站觀測 O-A0001-001、O-A0003-001，需你自己的授權碼，授權碼只存在這支手機的瀏覽器。</li>
 <li>機型抗風：DJI 官網各機型規格頁的 Max Wind Speed Resistance。</li>
 <li>地磁 Kp：NOAA 太空天氣預報中心（讀不到時不顯示）。</li>
 <li>鄉鎮區座標：內政部國土測繪中心鄉鎮界（taiwan-atlas 整理）計算的中心點。</li>
@@ -295,7 +315,8 @@ function judge(h,i,alt,useC){
   let A=altWind(h,i,alt),G=h.wind_gusts_10m?.[i],pr=h.precipitation?.[i]??0;
   if(C&&C.nA>=3)A=C.A;if(C&&C.nG>=3)G=C.G;if(C&&C.nP>=3)pr=C.pr??pr;
   const eff=Math.max(A??0,G??0);
-  const code=h.weather_code?.[i],pp=h.precipitation_probability?.[i],vis=h.visibility?.[i],
+  const cw=useC?cwaAt(h.time[i]):null;
+  const code=h.weather_code?.[i],pp=cw?.pop??h.precipitation_probability?.[i],vis=h.visibility?.[i],
   cl=h.cloud_cover_low?.[i],T=h.temperature_2m?.[i];
   const no=[],warn=[];const al=alt=="10"?"地面":alt+" m";
   if(eff>W*m[1])no.push(`風太強：${al}風 ${f1(A)}、陣風 ${f1(G)} m/s，超過抗風 ${W} m/s 的 ${Math.round(m[1]*100)}%`);
@@ -309,7 +330,15 @@ function judge(h,i,alt,useC){
     if(E&&cl0(eff,W,m)<2){if(E.p>=70)no.push(`ECMWF 系集預報有 ${E.p}% 機率風超過上限`);else if(E.p>=30)warn.push(`ECMWF 系集預報有 ${E.p}% 機率風超過上限`)}}
   if(code>=95)no.push("雷雨");
   if(pr>=.5)no.push(`降雨 ${f1(pr)} mm`);else if(pr>0)warn.push(`小雨 ${f1(pr)} mm`);
-  if(pp!=null){if(pp>=70)no.push(`降雨機率 ${pp}%`);else if(pp>=40)warn.push(`降雨機率 ${pp}%`)}
+  const ps=cw?.pop!=null?"氣象署降雨機率":"降雨機率";
+  if(pp!=null){if(pp>=70)no.push(`${ps} ${pp}%`);else if(pp>=40)warn.push(`${ps} ${pp}%`)}
+  let ob=null;
+  if(useC&&cwaObs&&h.time[i]==nowKey()){ob=nearObs(loc);
+    if(ob){const s=ob.s,g=ob.g,ge=Math.max(s.w??0,g?.g??0),c=cl0(ge,W,m),nm=g&&g!==s?`${s.n}、${g.n}`:s.n;
+      if(c==2)no.push(`附近測站（${nm}）剛測到${g?.g!=null&&g.g>=s.w?`陣風 ${f1(g.g)}`:`風速 ${f1(s.w)}`} m/s，超過上限`);
+      else if(c==1)warn.push(`附近測站（${nm}）實測${g?.g!=null&&g.g>=s.w?`陣風 ${f1(g.g)}`:`風速 ${f1(s.w)}`} m/s，已達抗風的 ${Math.round(ge/W*100)}%`);
+      const fw=C?.w10??h.wind_speed_10m?.[i];if(s.w!=null&&fw!=null&&s.w>=3&&s.w>fw*1.5)warn.push(`測站實測風 ${f1(s.w)} m/s，比預報的 ${f1(fw)} 大，預報可能低估`);
+      if(/雨|雷/.test(s.wx))warn.push(`${s.n}測站目前天氣：${s.wx}`);}}
   if(vis!=null){if(vis<1000)no.push(`能見度不到 1 公里`);else if(vis<3000)warn.push(`能見度約 ${f1(vis/1000)} 公里`)}
   if(code==45||code==48)warn.push("有霧");
   if(cl!=null&&cl>=90)warn.push("低雲滿布，高處可能入雲");
@@ -320,9 +349,72 @@ function judge(h,i,alt,useC){
   const rs=[...no,...warn];
   if(night){rs.unshift("日落後至日出前，依法須另外申請才能飛");lv=3}
   if(!rs.length)rs.push("風、雨、能見度都在安全範圍內");
-  return{lv,rs,eff,W,A,G,C,ag,E,pr,wx:lv==3&&no.length?2:lv};
+  return{lv,rs,eff,W,A,G,C,ag,E,pr,pp,cw,ob,wx:lv==3&&no.length?2:lv};
 }
 const cl0=(e,W,m)=>e>W*m[1]?2:e>W*m[0]?1:0;
+// ---- 中央氣象署 (CWA) open data; key stays in this browser's localStorage and is only sent to opendata.cwa.gov.tw ----
+const CWA_KEY="uavtw_cwa",CWA="https://opendata.cwa.gov.tw/api/v1/rest/datastore/";
+const cwaKey=()=>{try{return localStorage.getItem(CWA_KEY)||""}catch(e){return""}};
+const CWA_ID={"宜蘭縣":"001","桃園市":"005","新竹縣":"009","苗栗縣":"013","彰化縣":"017","南投縣":"021","雲林縣":"025","嘉義縣":"029","屏東縣":"033","臺東縣":"037","花蓮縣":"041","澎湖縣":"045","基隆市":"049","新竹市":"053","嘉義市":"057","臺北市":"061","高雄市":"065","新北市":"069","臺中市":"073","臺南市":"077","連江縣":"081","金門縣":"085"};
+let cwaF=null,cwaObs=null,cwaObsAt=0,cwaErr="";
+const num=v=>{const x=parseFloat(v);return isNaN(x)||x<=-90?null:x};
+class CwaErr extends Error{}
+async function cwaGet(ds,q){
+  const k=cwaKey();if(!k)throw new CwaErr("nokey");
+  let r;try{r=await fetch(`${CWA}${ds}?Authorization=${encodeURIComponent(k)}${q||""}`)}catch(e){throw new CwaErr("net")}
+  if(r.status==401||r.status==403)throw new CwaErr("auth");
+  if(!r.ok)throw new CwaErr("http"+r.status);
+  const j=await r.json().catch(()=>null);if(!j||String(j.success)!="true")throw new CwaErr("fmt");return j;
+}
+const cwaMsg=e=>{const c=e?.message||String(e);return c=="nokey"?"":c=="auth"?"氣象署說授權碼不正確或已失效，請重新複製貼上。":c=="net"?"瀏覽器連不到氣象署（可能是網路，或氣象署擋下網頁直接連線）。":c=="fmt"?"氣象署回傳的資料格式不符。":"氣象署暫時沒有回應（"+c+"），稍後再試。"};
+function pickLoc(j,county,town){for(const L of j?.records?.Locations||[])if(L.LocationsName==county){const x=(L.Location||[]).find(x=>x.LocationName==town);if(x)return x}return null}
+async function cwaTown(county,town){
+  const id=CWA_ID[county];if(!id)return null;const q=`&LocationName=${encodeURIComponent(town)}&ElementName=${encodeURIComponent("3小時降雨機率,風速,天氣現象")}`;
+  let x=pickLoc(await cwaGet("F-D0047-093",`&locationId=F-D0047-${id}`+q),county,town);
+  if(!x){const ids=Object.values(CWA_ID).filter(v=>v!=id);
+    for(let k=0;k<ids.length&&!x;k+=5)x=pickLoc(await cwaGet("F-D0047-093","&locationId="+ids.slice(k,k+5).map(v=>"F-D0047-"+v).join(",")+q),county,town);}
+  if(!x)return null;
+  const el=n=>(x.WeatherElement||[]).find(e=>e.ElementName==n)?.Time||[];
+  const pop=el("3小時降雨機率").map(o=>({s:String(o.StartTime).slice(0,16),e:String(o.EndTime).slice(0,16),v:num(o.ElementValue?.[0]?.ProbabilityOfPrecipitation)})).filter(o=>o.v!=null);
+  const wind=el("風速").map(o=>({t:String(o.DataTime).slice(0,16),v:num(o.ElementValue?.[0]?.WindSpeed),b:o.ElementValue?.[0]?.BeaufortScale})).filter(o=>o.v!=null);
+  const wx=el("天氣現象").map(o=>({s:String(o.StartTime).slice(0,16),e:String(o.EndTime).slice(0,16),v:o.ElementValue?.[0]?.Weather}));
+  return{county,town,pop,wind,wx};
+}
+function cwaAt(t){if(!cwaF)return null;
+  const p=cwaF.pop.find(o=>o.s<=t&&t<o.e),w=cwaF.wx.find(o=>o.s<=t&&t<o.e);
+  let wd=null;for(const o of cwaF.wind)if(o.t<=t)wd=o;else break;
+  if(wd&&(Date.parse(t)-Date.parse(wd.t))>3*36e5)wd=null;
+  return p||wd||w?{pop:p?.v??null,w:wd?.v??null,b:wd?.b,wx:w?.v}:null}
+async function cwaStations(){
+  if(cwaObs&&Date.now()-cwaObsAt<10*60e3)return cwaObs;
+  const rs=await Promise.allSettled([cwaGet("O-A0003-001"),cwaGet("O-A0001-001")]);
+  const bad=rs.find(r=>r.status=="rejected");if(rs.every(r=>r.status=="rejected"))throw bad.reason;
+  const out=[];
+  for(const r of rs){if(r.status!="fulfilled")continue;
+    for(const s of r.value?.records?.Station||[]){const c=(s.GeoInfo?.Coordinates||[]).find(c=>c.CoordinateName=="WGS84")||s.GeoInfo?.Coordinates?.[0];
+      const la=num(c?.StationLatitude),lo=num(c?.StationLongitude);if(la==null||lo==null)continue;const E=s.WeatherElement||{};
+      out.push({n:s.StationName,la,lo,t:String(s.ObsTime?.DateTime||"").slice(0,16),w:num(E.WindSpeed),g:num(E.GustInfo?.PeakGustSpeed),gt:String(E.GustInfo?.Occurred_at?.DateTime||"").slice(11,16),wx:E.Weather&&E.Weather!="-99"?E.Weather:"",alt:num(s.GeoInfo?.StationAltitude)})}}
+  cwaObs=out;cwaObsAt=Date.now();return out;
+}
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*6371};
+function nearObs(L){if(!cwaObs||!L)return null;
+  const ws=cwaObs.filter(s=>s.w!=null).map(s=>({...s,d:km(L.lat,L.lon,s.la,s.lo)})).sort((a,b)=>a.d-b.d);
+  const s=ws[0];if(!s||s.d>20)return null;
+  let g=s.g!=null?s:ws.find(x=>x.g!=null&&x.d<=Math.max(10,s.d+3));
+  return{s,g:g||null}}
+async function loadCwa(tok){
+  if(!cwaKey()){cwaF=cwaObs=null;cwaErr="";return}
+  const L=loc,c=S.county,tn=S.town;
+  const a=cwaTown(c,tn).then(f=>{if(tok!=loadTok)return;cwaF=f;cwaErr=f?"":"氣象署沒有「"+c+tn+"」的鄉鎮預報。";if(data)render()}).catch(e=>{if(tok!=loadTok)return;cwaF=null;cwaErr=cwaMsg(e);if(data)render()});
+  const b=cwaStations().then(()=>{if(tok==loadTok&&data)render()}).catch(e=>{if(tok!=loadTok)return;cwaErr=cwaErr||cwaMsg(e);if(data)render()});
+  await Promise.allSettled([a,b]);setCwaStat();
+}
+function setCwaStat(){const k=cwaKey(),el=$("cwaStat");
+  $("cwaSum").textContent=k?(cwaF||cwaObs?"氣象署資料：已連上":cwaErr?"氣象署資料：連線有問題":"氣象署資料：已設定"):"氣象署資料（選用）";
+  if(!k){el.className="cwas";el.textContent="";return}
+  if(cwaErr){el.className="cwas bad";el.textContent=cwaErr;return}
+  const parts=[];if(cwaF)parts.push(`${cwaF.county}${cwaF.town}鄉鎮預報`);const o=nearObs(loc);if(o)parts.push(`${o.s.n}測站（距 ${f1(o.s.d)} 公里）`);else if(cwaObs)parts.push("附近 20 公里內沒有測風的測站");
+  el.className="cwas ok";el.textContent=parts.length?"已連上氣象署："+parts.join("、"):"讀取中…";}
 function kpAt(t){
   if(!kp)return null;const [d,hh]=t.split("T");const [y,m,dd]=d.split("-").map(Number);
   const u=Date.UTC(y,m-1,dd,+hh.slice(0,2)-8);
@@ -348,14 +440,14 @@ function nearestTown(la,lo){let best=null,bd=1e9;for(const c in TOWNS)for(const 
 function setTown(c,n){S.county=c;$("county").value=c;fillTowns();S.town=n;$("town").value=n}
 
 async function load(l){
-  loc=l||locFromState();sel=null;tlJump=true;cmpRes=null;$("cmp").innerHTML="";mm=ens=mmIdx=ensIdx=null;const tok=++loadTok;
+  loc=l||locFromState();sel=null;tlJump=true;cmpRes=null;$("cmp").innerHTML="";mm=ens=mmIdx=ensIdx=null;cwaF=null;cwaErr="";const tok=++loadTok;
   $("now").innerHTML=`<p class="mut"><span class="spin"></span> 讀取 ${esc(loc.name)} 的預報中…</p>`;
   try{
     const r=await fetch(api(loc.lat,loc.lon,HV));
     if(!r.ok)throw new Error("伺服器回應 "+r.status);
     data=await r.json();if(!data.hourly)throw new Error("資料格式不符");
     fetchedAt=Date.now();render();
-    loadExtra(tok);
+    loadExtra(tok);loadCwa(tok);
   }catch(e){
     data=null;$("days").innerHTML="";$("tl").innerHTML="";$("chips").innerHTML="";$("tlInfo").innerHTML="";
     $("now").innerHTML=`<div class="msg err"><b>讀不到天氣資料</b><br>${esc(e.message||e)}。<br>請確認手機有網路。若你是在 Claude 裡面預覽這個頁面，請改用手機瀏覽器（Safari 或 Chrome）打開，因為 Claude 的預覽視窗不允許連到外部天氣服務。</div>`;
@@ -391,17 +483,19 @@ function render(){
   const nx=nextWindow(J,h,Math.max(cur,sel));
   const k=kpAt(t);
   $("now").innerHTML=`<div class="verd"><div class="badge l${j.lv}">${VERD[j.lv]}</div>
-  <div class="when"><b>${esc(loc.name)}</b>${i==cur?"現在":esc(dayLabel(dayOf(t),today))+" "+esc(t.slice(11,16))} · ${esc(wxTxt(h.weather_code?.[i]))} ${f1(h.temperature_2m?.[i])}°C · ${esc((DRONES.find(d=>d[0]==S.drone)||[0,"自訂"])[1])} 抗風 ${W} m/s</div></div>
+  <div class="when"><b>${esc(loc.name)}</b>${i==cur?"現在":esc(dayLabel(dayOf(t),today))+" "+esc(t.slice(11,16))} · ${esc(j.cw?.wx?j.cw.wx+"（氣象署）":wxTxt(h.weather_code?.[i]))} ${f1(h.temperature_2m?.[i])}°C · ${esc((DRONES.find(d=>d[0]==S.drone)||[0,"自訂"])[1])} 抗風 ${W} m/s</div></div>
   <ul class="why">${j.rs.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
   <div class="stats">
   <div class="st"><span>${alt=="10"?"地面 10 m":alt+" m"} 風</span><b>${f1(j.A)}</b> <small>m/s ${esc(dirTxt(alt=="120"?h.wind_direction_120m?.[i]:h.wind_direction_10m?.[i]))}</small></div>
   <div class="st"><span>地面陣風</span><b>${f1(j.G)}</b> <small>m/s</small></div>
   <div class="st"><span>地面平均風</span><b>${f1(j.C?.w10??h.wind_speed_10m[i])}</b> <small>m/s ${esc(dirTxt(h.wind_direction_10m?.[i]))}</small></div>
-  <div class="st"><span>降雨機率／雨量</span><b>${h.precipitation_probability?.[i]??"–"}%</b> <small>${f1(j.pr)} mm</small></div>
+  <div class="st"><span>降雨機率／雨量${j.cw?.pop!=null?" <small>氣象署</small>":""}</span><b>${j.pp??"–"}%</b> <small>${f1(j.pr)} mm</small></div>
+  ${j.cw?.w!=null?`<div class="st"><span>氣象署預報地面風</span><b>${f1(j.cw.w)}</b> <small>m/s${j.cw.b?" · "+esc(j.cw.b)+" 級":""}</small></div>`:""}
   <div class="st"><span>能見度</span><b>${h.visibility?.[i]==null?"–":f1(h.visibility[i]/1000)}</b> <small>km</small></div>
   <div class="st"><span>雲量（低雲）</span><b>${h.cloud_cover?.[i]??"–"}%</b> <small>${h.cloud_cover_low?.[i]??"–"}%</small></div>
   ${k!=null?`<div class="st"><span>地磁 Kp</span><b>${f1(k)}</b> <small>${k>=5?"擾動":"平靜"}</small></div>`:""}
   </div>
+  ${obsHtml(j,i==cur)}
   ${modsHtml(j)}
   ${confOf(dIdx(t))?`<p class="farnote">這是第 ${dIdx(t)+1} 天的預報，${confOf(dIdx(t))==1?"僅供參考":"只適合看大概趨勢"}，越接近出發日越準，請前 1 到 2 天再看一次。</p>`:""}
   <p class="next">${nx}</p>
@@ -427,7 +521,7 @@ function render(){
     if(night&&S.dayOnly&&i!=sel){tl+=`<button type="button" class="col nt${i<cur?" past":""}" data-i="${i}" aria-label="${esc(T[i].slice(11,16))} 夜間"></button>`;continue}
     const pct=Math.min(100,x.eff/x.W*100),col=pct>m[1]*100?"var(--no)":pct>m[0]*100?"var(--warn)":"var(--go)";
     const dir=S.alt=="120"?h.wind_direction_120m?.[i]:h.wind_direction_10m?.[i];
-    const pp=h.precipitation_probability?.[i],pr=x.pr;
+    const pp=x.pp,pr=x.pr;
     tl+=`<button type="button" class="col${i<cur?" past":""}${i==sel?" sel":""}" data-i="${i}" aria-label="${esc(T[i].slice(11,16))} ${VERD[x.lv]}">
     <span class="tm">${esc(T[i].slice(11,16))}</span>
     <span class="pl l${x.lv}">${x.lv==2?"不可":VERD[x.lv]}</span>
@@ -449,6 +543,15 @@ function render(){
   if(cmpRes)renderCmp();
   $("stamp").textContent=`預報座標 ${data.latitude?.toFixed?.(3)??""}, ${data.longitude?.toFixed?.(3)??""}`;
 }
+function obsHtml(j,isNow){
+  if(!cwaKey())return"";
+  if(!isNow)return j.cw?"":(cwaErr?`<p class="src">${esc(cwaErr)}</p>`:"");
+  if(!cwaObs)return cwaErr?`<p class="src">${esc(cwaErr)}</p>`:`<div class="obs mut"><span class="spin"></span> 讀取氣象署測站實測…</div>`;
+  const o=nearObs(loc);if(!o)return`<div class="obs mut">附近 20 公里內沒有氣象署測風站，只能看預報。</div>`;
+  const s=o.s,g=o.g;
+  return`<div class="obs"><b>附近測站實測</b>（氣象署 ${esc(s.n)}，距 ${f1(s.d)} 公里${s.alt!=null?`，海拔 ${Math.round(s.alt)} m`:""}，${esc(s.t.slice(11,16))}）<br>
+  地面風 <b>${f1(s.w)}</b> m/s${g?`，最近一小時最大陣風 <b>${f1(g.g)}</b> m/s${g!==s?`（${esc(g.n)}，距 ${f1(g.d)} 公里）`:""}${g.gt&&g.gt!="-99"?` 在 ${esc(g.gt)}`:""}`:"，這站沒有陣風資料"}${s.wx?`，天氣 ${esc(s.wx)}`:""}
+  <br><span class="src">測站在地面，高處的風通常更大。</span></div>`}
 function modsHtml(j){
   if(!j.C&&!j.E)return mm||ens?"":`<p class="mut" style="font-size:13px;margin:10px 0 0"><span class="spin"></span> 正在比對其他天氣模式…</p>`;
   const m=MARG[S.margin]||MARG.std,W=j.W,top=Math.max(W*1.2,...(j.C?j.C.list.map(x=>x.eff):[0]))||1;
@@ -599,7 +702,13 @@ $("srch").addEventListener("submit",async e=>{
   }catch(err){$("sres").innerHTML=err.busy?`<p class="smsg">地址搜尋服務現在忙碌或連不上，請過一兩分鐘再試，或先用下面的縣市、鄉鎮區選單。</p>`:`<p class="smsg">搜尋失敗：${esc(err.message||err)}。請過一下再試。</p>`}
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&data&&Date.now()-fetchedAt>30*60e3)load(loc)});
-fillSelects();load();loadKp();
+$("cwaForm").addEventListener("submit",async e=>{e.preventDefault();const v=$("cwaKey").value.trim();
+  if(!v){$("cwaStat").className="cwas bad";$("cwaStat").textContent="請先貼上授權碼。";return}
+  try{localStorage.setItem(CWA_KEY,v)}catch(er){$("cwaStat").className="cwas bad";$("cwaStat").textContent="這個瀏覽器不允許儲存（可能是無痕模式）。";return}
+  $("cwaKey").value="";$("cwaStat").className="cwas";$("cwaStat").innerHTML=`<span class="spin"></span> 測試連線中…`;cwaObs=null;cwaObsAt=0;
+  const tok=loadTok;await loadCwa(tok);if(tok!=loadTok)return;setCwaStat();if(data)render()});
+$("cwaClear").addEventListener("click",()=>{try{localStorage.removeItem(CWA_KEY)}catch(e){}cwaF=cwaObs=null;cwaErr="";$("cwaKey").value="";setCwaStat();$("cwaStat").textContent="已清除授權碼。";if(data)render()});
+setCwaStat();fillSelects();load();loadKp();
 }
 </script>
 </body>
